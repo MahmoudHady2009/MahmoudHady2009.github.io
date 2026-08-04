@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mahmoud | Interactive Portfolio (Espresso & Emerald)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkbg: '#120D0A', // Warm Dark Espresso
+                        cardbg: '#1C1510', // Deep Espresso Card
+                        emerald: {
+                            300: '#6EE7B7',
+                            400: '#34D399',
+                            500: '#10B981',
+                            600: '#059669',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- Custom Terminal Cursor Style --- */
+        html, body {
+            cursor: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M5 7L11 12L5 17' stroke='%2310B981' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='14' y1='17' x2='19' y2='17' stroke='%2334D399' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") 5 12, auto;
+        }
+
+        a, button, input, select, textarea, [role="button"], .interactive-element {
+            cursor: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M5 7L11 12L5 17' stroke='%236EE7B7' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='14' y1='17' x2='19' y2='17' stroke='%23FFFFFF' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='2' y='2' width='20' height='20' rx='4' stroke='%2310B981' stroke-width='1.5' stroke-dasharray='4 2'/%3E%3C/svg%3E") 5 12, pointer !important;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #120D0A;
+            color: #E2E8F0;
+        }
+        .glass-card {
+            background: rgba(28, 21, 16, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-card:hover {
+            border-color: rgba(16, 185, 129, 0.4);
+            box-shadow: 0 10px 30px -10px rgba(16, 185, 129, 0.15);
+        }
+        .admin-modal {
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+        .admin-modal.hidden-modal {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="bg-darkbg text-slate-200 min-h-screen antialiased selection:bg-emerald-500 selection:text-darkbg relative overflow-x-hidden">
+
+    <!-- Ambient Cursor Glow Spotlight -->
+    <div id="cursor-glow" class="pointer-events-none fixed inset-0 z-10 transition-opacity duration-500 opacity-0" style="background: radial-gradient(600px circle at 0px 0px, rgba(16, 185, 129, 0.08), transparent 80%);"></div>
+
+    <!-- Subtle Starfield Background Canvas -->
+    <canvas id="starfield" class="fixed inset-0 pointer-events-none z-0 opacity-40"></canvas>
+
+    <!-- Header / Navbar -->
+    <nav class="sticky top-0 z-40 relative bg-darkbg/90 backdrop-blur-md border-b border-stone-800">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-xl font-bold tracking-wide text-stone-100" id="site-logo">
+                Mahmoud<span class="text-emerald-400">.Analytics</span>
+            </a>
+            <div class="flex space-x-6 text-xs uppercase font-semibold text-stone-400 items-center">
+                <a href="#projects" class="hover:text-emerald-400 transition-colors">Projects</a>
+                <a href="#certificates" class="hover:text-emerald-400 transition-colors">Certificates</a>
+                <a href="https://www.fiverr.com" target="_blank" class="text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1 font-bold">
+                    <span>💚</span> Fiverr Profile
+                </a>
+                <a href="#contact" class="hover:text-emerald-400 transition-colors">Contact</a>
+                <button onclick="openAdminAuth()" class="flex items-center gap-1.5 text-[11px] bg-stone-800/80 hover:bg-stone-700 border border-stone-700 text-stone-300 px-3 py-1 rounded-full transition-all">
+                    <span>🔒</span> Admin Portal
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero / Intro Section -->
+    <section class="max-w-6xl mx-auto px-6 pt-16 pb-12">
+        <div class="max-w-3xl space-y-4">
+            <span class="text-xs uppercase font-bold tracking-widest text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20" id="hero-badge">Data Analytics & Dashboards</span>
+            <h1 class="text-4xl sm:text-5xl font-bold text-stone-100 leading-tight" id="hero-title">
+                Transforming Unstructured Data into Clean Business Insights
+            </h1>
+            <p class="text-stone-400 text-base leading-relaxed" id="hero-desc">
+                I help organizations clean, model, and visualize complex datasets to make data-driven decision making effortless.
+            </p>
+            <div class="pt-2">
+                <a href="https://www.fiverr.com" target="_blank" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider transition-all shadow-lg shadow-emerald-500/20">
+                    Order Services on Fiverr ↗
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- KPI Stats Counter Bar -->
+    <section class="max-w-6xl mx-auto px-6 py-6 relative z-20">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="glass-card p-5 rounded-xl border border-stone-800/80 text-center space-y-1">
+                <div class="text-2xl sm:text-3xl font-bold font-mono text-emerald-400" id="stat-records">0+</div>
+                <div class="text-[11px] uppercase tracking-wider font-semibold text-stone-400">Records Cleaned</div>
+            </div>
+            <div class="glass-card p-5 rounded-xl border border-stone-800/80 text-center space-y-1">
+                <div class="text-2xl sm:text-3xl font-bold font-mono text-emerald-400" id="stat-accuracy">0%</div>
+                <div class="text-[11px] uppercase tracking-wider font-semibold text-stone-400">Data Accuracy</div>
+            </div>
+            <div class="glass-card p-5 rounded-xl border border-stone-800/80 text-center space-y-1">
+                <div class="text-2xl sm:text-3xl font-bold font-mono text-emerald-400" id="stat-dashboards">0+</div>
+                <div class="text-[11px] uppercase tracking-wider font-semibold text-stone-400">Dashboards Built</div>
+            </div>
+            <div class="glass-card p-5 rounded-xl border border-stone-800/80 text-center space-y-1">
+                <div class="text-2xl sm:text-3xl font-bold font-mono text-emerald-400" id="stat-turnaround">&lt; 24h</div>
+                <div class="text-[11px] uppercase tracking-wider font-semibold text-stone-400">Avg. Turnaround</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Before & After Project Section -->
+    <section id="projects" class="max-w-6xl mx-auto px-6 py-12 border-t border-stone-800">
+        <div class="mb-8">
+            <span class="text-xs uppercase tracking-widest font-semibold text-emerald-400">Featured Showcase</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-stone-100 mt-1" id="project-title">Student Learning Analytics Transformation</h2>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                
+                <!-- BEFORE: Cropped Raw Data Image -->
+                <div class="lg:col-span-5 space-y-2">
+                    <div class="flex justify-between items-center px-1">
+                        <span class="text-xs font-semibold text-red-400 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-red-400"></span> Raw & Unformatted CSV/Excel
+                        </span>
+                        <span class="text-[10px] font-mono text-stone-500">Input Data</span>
+                    </div>
+                    
+                    <div class="relative group rounded-xl overflow-hidden border border-stone-800 bg-stone-900 shadow-md">
+                        <img id="before-img" src="messydata.png" alt="Clean Cropped Raw Data" class="w-full h-56 object-cover object-left-top transition-all group-hover:scale-105">
+                        <div class="absolute inset-0 bg-gradient-to-t from-darkbg/80 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-3 left-3 text-[11px] bg-darkbg/90 border border-stone-800 text-stone-300 px-2.5 py-1 rounded-md font-mono" id="before-badge">
+                            667+ Records • Cut-off Text • No Metrics
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 flex flex-col items-center justify-center py-2 lg:py-0">
+                    <div class="w-10 h-10 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold">
+                        ➔
+                    </div>
+                    <span class="text-[10px] font-mono uppercase tracking-widest text-emerald-400 mt-2">Cleaned & Visualized</span>
+                </div>
+
+                <!-- AFTER: Clean Interactive Dashboard -->
+                <div class="lg:col-span-5 space-y-2">
+                    <div class="flex justify-between items-center px-1">
+                        <span class="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Executive Analytics Dashboard
+                        </span>
+                        <span class="text-[10px] font-mono text-stone-500">Output</span>
+                    </div>
+
+                    <div class="relative group rounded-xl overflow-hidden border border-emerald-500/30 bg-stone-900 shadow-lg">
+                        <img id="after-img" src="ChatGPT Image Jul 10, 2026, 02_50_29 PM.png" alt="Student Analytics Dashboard" class="w-full h-56 object-cover object-top transition-all group-hover:scale-105">
+                        <div class="absolute inset-0 bg-gradient-to-t from-darkbg/80 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-3 left-3 text-[11px] bg-emerald-500 text-stone-950 font-bold px-2.5 py-1 rounded-md">
+                            Key Insights & Metrics Extracted
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="pt-4 border-t border-stone-800/80 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div class="text-xs text-stone-400 space-y-1">
+                    <p><strong class="text-stone-200">Tools Used:</strong> <span id="tools-used">Excel, Python Data Cleaning, Power BI / Dashboarding</span></p>
+                    <p><strong class="text-stone-200">Result:</strong> <span id="project-results">Isolated high non-completion risk (53.8% in low engagement) and identified mobile device drop-off patterns.</span></p>
+                </div>
+                <a href="https://www.fiverr.com" target="_blank" class="bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider transition-all shadow-md shadow-emerald-500/10 whitespace-nowrap">
+                    Inquire on Fiverr
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Certificates Section -->
+    <section id="certificates" class="max-w-6xl mx-auto px-6 py-12 border-t border-stone-800">
+        <div class="mb-8">
+            <span class="text-xs uppercase tracking-widest font-semibold text-emerald-400">Qualifications</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-stone-100 mt-1">Certificates</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="certificates-container"></div>
+    </section>
+
+    <!-- Contact Section (Fiverr Direct) -->
+    <section id="contact" class="max-w-6xl mx-auto px-6 py-12 border-t border-stone-800">
+        <div class="glass-card rounded-2xl p-8 sm:p-10 max-w-xl mx-auto text-center space-y-6">
+            <div class="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-xl mx-auto text-emerald-400">
+                💬
+            </div>
+            <div class="space-y-2">
+                <h3 class="text-2xl font-bold text-stone-100">Ready to Start Your Project?</h3>
+                <p class="text-xs text-stone-400 max-w-md mx-auto leading-relaxed">
+                    Have messy data that needs structuring or custom dashboard creation? I handle all client inquiries and orders directly through Fiverr for quick turnaround and safe payments.
+                </p>
+            </div>
+            <div class="pt-2">
+                <a href="https://www.fiverr.com" target="_blank" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold px-6 py-3 rounded-xl text-xs uppercase tracking-wider transition-all shadow-lg shadow-emerald-500/20">
+                    Contact Me on Fiverr ↗
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PROTECTED ADMIN CMS MODAL (HIDDEN BY DEFAULT) -->
+    <!-- ========================================== -->
+    <div id="admin-modal" class="admin-modal hidden-modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-darkbg/95 backdrop-blur-xl">
+        <div class="glass-card w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-stone-700 p-6 sm:p-8 space-y-6 shadow-2xl relative">
+            
+            <div class="flex justify-between items-center border-b border-stone-800 pb-4">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🔒</span>
+                    <h3 class="text-lg font-bold text-stone-100">Portfolio CMS Admin Panel</h3>
+                </div>
+                <button onclick="closeAdminModal()" class="text-stone-400 hover:text-stone-100 font-bold text-lg">&times;</button>
+            </div>
+
+            <!-- Password Auth Screen -->
+            <div id="auth-screen" class="space-y-4 py-8 max-w-sm mx-auto text-center">
+                <p class="text-xs text-stone-400">Enter Admin Passcode to Access CMS </p>
+                <input type="password" id="admin-pass" placeholder="Passcode" class="w-full bg-darkbg border border-stone-700 rounded-lg px-4 py-2 text-center text-sm font-mono text-stone-100 focus:border-emerald-400 focus:outline-none">
+                <button onclick="verifyPasscode()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold py-2.5 rounded-lg text-xs uppercase tracking-wider">
+                    Unlock Admin Dashboard
+                </button>
+            </div>
+
+            <!-- Content Editor Form (Visible after Auth) -->
+            <div id="cms-editor" class="space-y-6 hidden">
+                <div class="space-y-4">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400 border-b border-stone-800 pb-2">1. Hero Section & KPI Stats</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[11px] text-stone-400 mb-1">Name / Brand Title</label>
+                            <input type="text" id="edit-brand-name" class="w-full bg-darkbg border border-stone-800 rounded px-3 py-2 text-xs text-stone-200">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-stone-400 mb-1">Badge Tagline</label>
+                            <input type="text" id="edit-hero-badge" class="w-full bg-darkbg border border-stone-800 rounded px-3 py-2 text-xs text-stone-200">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[11px] text-stone-400 mb-1">Records Cleaned Stat (e.g. 100+)</label>
+                            <input type="text" id="edit-stat-records" class="w-full bg-darkbg border border-stone-800 rounded px-3 py-2 text-xs text-stone-200">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-stone-400 mb-1">Dashboards Built Stat (e.g. 5+)</label>
+                            <input type="text" id="edit-stat-dashboards" class="w-full bg-darkbg border border-stone-800 rounded px-3 py-2 text-xs text-stone-200">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-stone-400 mb-1">Hero Main Title</label>
+                        <input type="text" id="edit-hero-title" class="w-full bg-darkbg border border-stone-800 rounded px-3 py-2 text-xs text-stone-200">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-stone-400 mb-1">Hero Description</label>
+                        <textarea id="edit-hero-desc" rows="2" class="w-full bg-darkbg border border-stone-800 rounded px-3 py-2 text-xs text-stone-200"></textarea>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400 border-b border-stone-800 pb-2">2. Showcase Project Details</h4>
+                    <div>
+                        <label class="block text-[11px] text-stone-400 mb-1">Project Title</label>
+                        <input type="text" id="edit-project-title" class="w-full bg-darkbg border border-stone-800 rounded px-3 py-2 text-xs text-stone-200">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[11px] text-stone-400 mb-1">Before Image File / URL</label>
+                            <input type="text" id="edit-before-img" class="w-full bg-darkbg border border-stone-800 rounded px-3 py-2 text-xs text-stone-200">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-stone-400 mb-1">After Dashboard File / URL</label>
+                            <input type="text" id="edit-after-img" class="w-full bg-darkbg border border-stone-800 rounded px-3 py-2 text-xs text-stone-200">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[11px] text-stone-400 mb-1">Tools Used</label>
+                            <input type="text" id="edit-tools" class="w-full bg-darkbg border border-stone-800 rounded px-3 py-2 text-xs text-stone-200">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-stone-400 mb-1">Key Results Summary</label>
+                            <input type="text" id="edit-results" class="w-full bg-darkbg border border-stone-800 rounded px-3 py-2 text-xs text-stone-200">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center border-b border-stone-800 pb-2">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400">3. Certificates Management</h4>
+                        <button onclick="addCertificateRow()" class="text-[11px] bg-stone-800 hover:bg-stone-700 text-stone-200 px-2.5 py-1 rounded">
+                            + Add Certificate
+                        </button>
+                    </div>
+                    <div id="edit-cert-list" class="space-y-3">
+                        <!-- Dynamic Cert Editing Inputs -->
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-stone-800 flex justify-end gap-3">
+                    <button onclick="closeAdminModal()" class="px-4 py-2 bg-stone-800 hover:bg-stone-700 text-xs rounded text-stone-300">Cancel</button>
+                    <button onclick="saveCMSData()" class="px-5 py-2 bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-xs rounded uppercase tracking-wider">
+                        Save & Publish Changes
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- JS Store & Dynamic Hydration -->
+    <script>
+        const DEFAULT_DATA = {
+            brandName: "Mahmoud",
+            heroBadge: "Data Analytics & Dashboards",
+            heroTitle: "Transforming Unstructured Data into Clean Business Insights",
+            heroDesc: "I help organizations clean, model, and visualize complex datasets to make data-driven decision making effortless.",
+            statRecords: "100+",
+            statDashboards: "5+",
+            projectTitle: "Student Learning Analytics Transformation",
+            beforeImg: "image_23bc64.png",
+            afterImg: "ChatGPT Image Jul 10, 2026, 02_50_29 PM.png",
+            toolsUsed: "Excel, Python Data Cleaning, Power BI / Dashboarding",
+            projectResults: "Isolated high non-completion risk (53.8% in low engagement) and identified mobile device drop-off patterns.",
+            certificates: [
+                {
+                    title: "Google Data Analytics Professional",
+                    issuer: "Coursera / Google",
+                    date: "2026",
+                    skills: ["Data Cleaning", "SQL", "Tableau", "Visualization"]
+                },
+                {
+                    title: "Advanced Data Analysis & Dashboards",
+                    issuer: "DataCamp",
+                    date: "2026",
+                    skills: ["DAX", "Power BI", "Data Architecture"]
+                }
+            ]
+        };
+
+        function getStoredData() {
+            const stored = localStorage.getItem('portfolio_cms_data_emerald');
+            return stored ? JSON.parse(stored) : DEFAULT_DATA;
+        }
+
+        function renderSiteContent() {
+            const data = getStoredData();
+            
+            // Hero
+            document.getElementById('site-logo').innerHTML = `${data.brandName}<span class="text-emerald-400">.Analytics</span>`;
+            document.getElementById('hero-badge').innerText = data.heroBadge;
+            document.getElementById('hero-title').innerText = data.heroTitle;
+            document.getElementById('hero-desc').innerText = data.heroDesc;
+            
+            if (data.statRecords) document.getElementById('stat-records').innerText = data.statRecords;
+            if (data.statDashboards) document.getElementById('stat-dashboards').innerText = data.statDashboards;
+            
+            // Project
+            document.getElementById('project-title').innerText = data.projectTitle;
+            document.getElementById('before-img').src = data.beforeImg;
+            document.getElementById('after-img').src = data.afterImg;
+            document.getElementById('tools-used').innerText = data.toolsUsed;
+            document.getElementById('project-results').innerText = data.projectResults;
+
+            // Certs
+            const container = document.getElementById('certificates-container');
+            container.innerHTML = '';
+            data.certificates.forEach(c => {
+                const card = document.createElement('div');
+                card.className = "glass-card p-6 rounded-xl space-y-3";
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-bold text-emerald-400">✦ Certified</span>
+                        <span class="text-[11px] font-mono text-stone-500">${c.date}</span>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-bold text-stone-100">${c.title}</h4>
+                        <p class="text-xs text-stone-400 mt-0.5">${c.issuer}</p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                        ${c.skills.map(s => `<span class="text-[10px] bg-darkbg border border-stone-800 text-stone-400 px-2 py-0.5 rounded">${s}</span>`).join('')}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Admin Modal Controls
+        function openAdminAuth() {
+            document.getElementById('admin-modal').classList.remove('hidden-modal');
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden-modal');
+        }
+
+        function verifyPasscode() {
+            const pass = document.getElementById('admin-pass').value;
+            if (pass === 'mahmoud2009') {
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('cms-editor').classList.remove('hidden');
+                populateCMSForm();
+            } else {
+                alert('Incorrect Passcode!');
+            }
+        }
+
+        function populateCMSForm() {
+            const data = getStoredData();
+            document.getElementById('edit-brand-name').value = data.brandName;
+            document.getElementById('edit-hero-badge').value = data.heroBadge;
+            document.getElementById('edit-hero-title').value = data.heroTitle;
+            document.getElementById('edit-hero-desc').value = data.heroDesc;
+            document.getElementById('edit-stat-records').value = data.statRecords || "100+";
+            document.getElementById('edit-stat-dashboards').value = data.statDashboards || "5+";
+            
+            document.getElementById('edit-project-title').value = data.projectTitle;
+            document.getElementById('edit-before-img').value = data.beforeImg;
+            document.getElementById('edit-after-img').value = data.afterImg;
+            document.getElementById('edit-tools').value = data.toolsUsed;
+            document.getElementById('edit-results').value = data.projectResults;
+
+            renderCertForm(data.certificates);
+        }
+
+        function renderCertForm(certs) {
+            const list = document.getElementById('edit-cert-list');
+            list.innerHTML = '';
+            certs.forEach((c, i) => {
+                const item = document.createElement('div');
+                item.className = "grid grid-cols-1 sm:grid-cols-4 gap-2 bg-darkbg border border-stone-800 p-3 rounded items-center";
+                item.innerHTML = `
+                    <input type="text" value="${c.title}" id="cert-title-${i}" class="bg-stone-900 border border-stone-800 px-2 py-1 text-xs rounded text-stone-200" placeholder="Title">
+                    <input type="text" value="${c.issuer}" id="cert-issuer-${i}" class="bg-stone-900 border border-stone-800 px-2 py-1 text-xs rounded text-stone-200" placeholder="Issuer">
+                    <input type="text" value="${c.date}" id="cert-date-${i}" class="bg-stone-900 border border-stone-800 px-2 py-1 text-xs rounded text-stone-200" placeholder="Year">
+                    <button onclick="removeCertRow(${i})" class="text-red-400 hover:text-red-300 text-xs font-bold text-center">Delete</button>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function addCertificateRow() {
+            const data = getStoredData();
+            data.certificates.push({ title: "New Certificate", issuer: "Provider", date: "2026", skills: ["Skill"] });
+            renderCertForm(data.certificates);
+        }
+
+        function removeCertRow(index) {
+            const data = getStoredData();
+            data.certificates.splice(index, 1);
+            renderCertForm(data.certificates);
+        }
+
+        function saveCMSData() {
+            const certRows = document.querySelectorAll('#edit-cert-list > div');
+            const updatedCerts = [];
+            certRows.forEach((row, i) => {
+                const title = document.getElementById(`cert-title-${i}`)?.value || "";
+                const issuer = document.getElementById(`cert-issuer-${i}`)?.value || "";
+                const date = document.getElementById(`cert-date-${i}`)?.value || "";
+                if(title) updatedCerts.push({ title, issuer, date, skills: ["Data", "Analytics"] });
+            });
+
+            const newData = {
+                brandName: document.getElementById('edit-brand-name').value,
+                heroBadge: document.getElementById('edit-hero-badge').value,
+                heroTitle: document.getElementById('edit-hero-title').value,
+                heroDesc: document.getElementById('edit-hero-desc').value,
+                statRecords: document.getElementById('edit-stat-records').value,
+                statDashboards: document.getElementById('edit-stat-dashboards').value,
+                projectTitle: document.getElementById('edit-project-title').value,
+                beforeImg: document.getElementById('edit-before-img').value,
+                afterImg: document.getElementById('edit-after-img').value,
+                toolsUsed: document.getElementById('edit-tools').value,
+                projectResults: document.getElementById('edit-results').value,
+                certificates: updatedCerts
+            };
+
+            localStorage.setItem('portfolio_cms_data_emerald', JSON.stringify(newData));
+            renderSiteContent();
+            closeAdminModal();
+            alert('Website content updated and published live!');
+        }
+
+        renderSiteContent();
+    </script>
+
+    <!-- Subtle Animated Starfield JS -->
+    <script>
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+
+        let stars = [];
+        const numStars = 80;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initStars();
+        }
+
+        function initStars() {
+            stars = [];
+            for (let i = 0; i < numStars; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 1.2 + 0.3,
+                    speed: Math.random() * 0.3 + 0.05,
+                    opacity: Math.random() * 0.7 + 0.3,
+                    pulseSpeed: Math.random() * 0.02 + 0.005,
+                    pulseDirection: Math.random() > 0.5 ? 1 : -1
+                });
+            }
+        }
+
+        function animateStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            stars.forEach(star => {
+                // Move star slowly upward
+                star.y -= star.speed;
+                if (star.y < 0) {
+                    star.y = canvas.height;
+                    star.x = Math.random() * canvas.width;
+                }
+
+                // Subtle twinkle effect
+                star.opacity += star.pulseSpeed * star.pulseDirection;
+                if (star.opacity >= 0.8 || star.opacity <= 0.2) {
+                    star.pulseDirection *= -1;
+                }
+
+                // Draw star (warm emerald-tinted white)
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(110, 231, 183, ${star.opacity})`;
+                ctx.fill();
+            });
+
+            requestAnimationFrame(animateStars);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        animateStars();
+    </script>
+
+    <!-- Mouse Glow & Animated Stats JS -->
+    <script>
+        // Ambient Mouse Glow
+        const glow = document.getElementById('cursor-glow');
+        window.addEventListener('mousemove', (e) => {
+            glow.style.opacity = '1';
+            glow.style.background = `radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, rgba(16, 185, 129, 0.08), transparent 70%)`;
+        });
+        window.addEventListener('mouseleave', () => {
+            glow.style.opacity = '0';
+        });
+
+        // Animated KPI Counters
+        function animateCounter(id, target, suffix = '', duration = 1500) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            let start = 0;
+            const stepTime = 20;
+            const steps = duration / stepTime;
+            const increment = target / steps;
+
+            const timer = setInterval(() => {
+                start += increment;
+                if (start >= target) {
+                    el.innerText = Math.round(target) + suffix;
+                    clearInterval(timer);
+                } else {
+                    el.innerText = Math.round(start) + suffix;
+                }
+            }, stepTime);
+        }
+
+        // Trigger counter animation on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            const data = getStoredData();
+            const recVal = parseInt(data.statRecords || '100') || 100;
+            const dashVal = parseInt(data.statDashboards || '5') || 5;
+            
+            animateCounter('stat-records', recVal, '+');
+            animateCounter('stat-accuracy', 100, '%');
+            animateCounter('stat-dashboards', dashVal, '+');
+        });
+    </script>
+</body>
+</html>
